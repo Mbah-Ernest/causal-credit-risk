@@ -1,0 +1,21 @@
+{
+  "dowhy_per_unit_DIP": 0.10472018944202416,
+  "dowhy_per_1SD_DIP": 0.11035564572308233,
+  "dowhy_refutations": {
+    "random_common_cause": {
+      "new_effect": 0.10473484979456112,
+      "p_value": 0.96
+    },
+    "placebo_treatment": {
+      "new_effect": -0.00024060565080339795
+    }
+  },
+  "sd_DIP": 1.053814420228662,
+  "fitted_per_1SD": 0.1306757129433461,
+  "true_per_1SD": 0.12854066669435377,
+  "fitted_p10_to_p90": 0.2784729652860005,
+  "true_p10_to_p90": 0.27372874171068207,
+  "p90_minus_p10_in_SD": 2.3661671761857344,
+  "regime_ATE_true": 0.5597375796359608,
+  "regime_ATE_estimated": 0.5213327104012203
+}

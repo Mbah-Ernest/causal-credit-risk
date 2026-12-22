@@ -1,0 +1,27 @@
+name: ernest_credit
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - numpy=1.26.4
+  - pandas=2.2.2
+  - scipy=1.13.0
+  - scikit-learn=1.4.2
+  - matplotlib=3.8.4
+  - seaborn=0.13.2
+  - networkx=3.3
+  - pyyaml=6.0.1
+  - joblib=1.4.2
+  - tqdm=4.66.4
+  - notebook=7.2.0
+  - ipykernel=6.29.4
+  - pip
+  - pip:
+    - imbalanced-learn==0.12.3
+    - dowhy==0.11.1
+    - shap==0.45.1
+    - pyreadstat==1.2.7
+    - wbgapi==1.0.12
+    - ucimlrepo==0.0.7
+    - pytest==8.2.0

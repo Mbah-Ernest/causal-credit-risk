@@ -1,0 +1,74 @@
+data:
+  N_borrowers: 5000
+  train_test_split: 0.80
+  random_seed: 42
+  macro_start_year: 2015
+  macro_end_year: 2023
+  findex_nigeria_path: "data/raw/findex_nigeria_2021.csv"
+  nbs_cpi_path: "data/raw/nbs_cpi_monthly.csv"
+  nbs_fuel_path: "data/raw/nbs_fuel_price.csv"
+  cbn_mpr_path: "data/raw/cbn_mpr.csv"
+
+scm_coefficients:
+  # INF, FPI, MPR → DIP (Disposable Income Pressure)
+  alpha_1: 0.45
+  alpha_2: 0.30
+  alpha_3: 0.25
+  # INF → BAL_VOL (inflation erodes balance stability)
+  beta_1: 0.40
+  # FPI → INC_CON (fuel shocks reduce income consistency; applied with negative sign)
+  beta_2: 0.35
+  # DEFAULT logistic equation: intercept + TXN_FREQ + BAL_VOL + INC_CON + DIP
+  gamma_0: -1.50
+  gamma_1: -0.60   # TXN_FREQ -> DEFAULT (negative: more transactions = lower risk)
+  gamma_2:  0.55   # BAL_VOL  -> DEFAULT (positive: volatility = higher risk)
+  gamma_3: -0.50   # INC_CON  -> DEFAULT (negative: consistent income = lower risk)
+  gamma_4:  0.70   # DIP      -> DEFAULT (positive: more pressure = higher risk)
+  noise_scale: 0.50
+  txn_freq_lambda: 12   # Poisson rate for monthly transaction count
+
+models:
+  dt_max_depth: 5
+  rf_n_estimators: 100
+  rf_max_depth: 10
+  lr_max_iter: 1000
+
+explainability:
+  shap_background_samples: 100
+  counterfactual_macro_percentile: 5    # 5th percentile = "baseline" low-shock conditions
+  shock_flag_threshold: 0.10            # shock_contribution > 0.10 triggers macro flag
+
+evaluation:
+  shock_scenarios:
+    baseline_percentile: 5
+    moderate_percentile: 75
+    severe_percentile: 95
+  fairness_groups:
+    credit_visible_label: "Credit-Visible"
+    credit_invisible_label: "Credit-Invisible"
+
+# Safety: never silently substitute synthetic macro series for the NBS/CBN files.
+allow_synthetic_macro: false
+
+# ---------------------------------------------------------------- v2 (revision) settings
+v2:
+  n_seeds: 20
+  first_seed: 42
+  macro_start: "2015-12"          # Jan-Nov 2015 fuel prices are regulated pump prices, not NBS survey prices
+  resampling: [none, smote]       # every model is trained under BOTH procedures
+  credit_history:                 # fairness groups: its own variable, correlated with TXN_FREQ, NOT a model input
+    intercept: -1.4
+    slope_txn: 0.9
+  spurious:                       # hidden status U -> DEFAULT and U -> Xs; Xs has no arrow into DEFAULT
+    gamma_u: 0.8
+    rho: 0.8                      # corr(U, Xs) before the shift
+    shift_rho: [0.4, 0.0, -0.4]
+  strategic:
+    benefits: [1.0, 4.0, 16.0]   # value of approval; larger = more applicants can afford to adapt
+    cost_xs: 1.0                  # raising the spurious feature is cheap
+    cost_causal_b: 0.0            # scenario b: causal features cannot be changed
+    cost_causal_c: 0.1            # scenario c: causal features can be changed, at a high cost
+  counterfactual:
+    reference_percentile: 50      # median economy (v1 used the 5th percentile, which flagged every decline)
+    flag_tau: 0.10
+  bootstrap_resamples: 2000
